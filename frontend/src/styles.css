@@ -69,3 +69,5 @@ select.work-input{color-scheme:dark}
 .document-preview th,.document-preview td{border:1px solid #d9deea;padding:8px;text-align:left}
 
 .signature-toggle{display:flex;align-items:center;gap:10px;margin:18px 0;color:#d8deeb;font-size:14px}.signature-toggle input{width:18px;height:18px;accent-color:#a58ae8}.settings-modal .work-input{width:100%;box-sizing:border-box}
+
+.brand-upload{display:flex;align-items:center;gap:9px;background:#27364e;border:1px solid #43536d;color:#e9eafa;border-radius:9px;padding:11px 13px;font-size:13px}.brand-upload svg{width:17px;height:17px}.brand-image-preview{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border:1px solid #34445d;border-radius:10px;background:#0c1625}.brand-image-preview img{max-width:120px;max-height:90px;object-fit:contain;background:#fff;border-radius:6px;padding:5px}.brand-image-preview button{border:0;background:none;color:#ffb9c5;font-size:12px}.brand-help{display:block;color:#94a2b7;margin-top:8px;line-height:1.5}
