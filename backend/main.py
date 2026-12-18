@@ -56,7 +56,15 @@ async def generate_document(payload: GenerateRequest):
                 json={"model": TEXT_MODEL, "input": prompt},
             )
         if response.is_error:
-            raise HTTPException(status_code=502, detail="Le fournisseur IA a refusé la demande. Vérifiez la configuration et le crédit API.")
+            try:
+                upstream = response.json().get("error", {})
+                reason = upstream.get("message") or upstream.get("code") or upstream.get("type") or "Erreur fournisseur"
+            except Exception:
+                reason = "Réponse fournisseur illisible"
+            raise HTTPException(
+                status_code=502,
+                detail=f"Erreur OpenAI ({response.status_code}) : {reason}. Vérifiez la clé API, les crédits et le modèle configuré."
+            )
         data = response.json()
         text = data.get("output_text", "")
         if not text:
@@ -99,7 +107,15 @@ async def transcribe_audio(file: UploadFile = File(...)):
                 files=files,
             )
         if response.is_error:
-            raise HTTPException(status_code=502, detail="La transcription a échoué auprès du fournisseur IA.")
+            try:
+                upstream = response.json().get("error", {})
+                reason = upstream.get("message") or upstream.get("code") or upstream.get("type") or "Erreur fournisseur"
+            except Exception:
+                reason = "Réponse fournisseur illisible"
+            raise HTTPException(
+                status_code=502,
+                detail=f"Erreur OpenAI ({response.status_code}) : {reason}. Vérifiez la clé API, les crédits et le modèle audio configuré."
+            )
         result = response.json()
         transcript = result.get("text", "")
         if not transcript:
