@@ -149,7 +149,7 @@ from fastapi.responses import StreamingResponse
 class ExportRequest(BaseModel):
     text: str = Field(min_length=1, max_length=100000)
     filename: str = Field(default="document-docu-ia", max_length=100)
-    signature: str = Field(default="Ndiour-senegal", max_length=60)
+    signature: str = Field(default="", max_length=60)
     show_signature: bool = True
     brand_image: Optional[str] = Field(default="", max_length=1500000)
 
