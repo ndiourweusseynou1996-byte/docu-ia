@@ -143,7 +143,7 @@ def _safe_filename(name: str) -> str:
     return (cleaned or "document-docu-ia")[:80]
 
 def _markdown_parts(line: str):
-    return re.split(r"(\\*\\*.*?\\*\\*)", line)
+    return re.split(r"(\*\*.*?\*\*)", line)
 
 @app.post("/api/export/docx")
 async def export_docx(payload: ExportRequest):
@@ -165,9 +165,9 @@ async def export_docx(payload: ExportRequest):
                 continue
             if line in {"---", "***"}:
                 continue
-            heading = re.match(r"^(#{1,3})\\s+(.*)$", line)
-            bullet = re.match(r"^[-*]\\s+(.*)$", line)
-            numbered = re.match(r"^\\d+[.)]\\s+(.*)$", line)
+            heading = re.match(r"^(#{1,3})\s+(.*)$", line)
+            bullet = re.match(r"^[-*]\s+(.*)$", line)
+            numbered = re.match(r"^\d+[.)]\s+(.*)$", line)
             if heading:
                 p = doc.add_heading(heading.group(2).replace("**", ""), level=min(len(heading.group(1)), 3))
             elif bullet:
@@ -216,16 +216,16 @@ async def export_pdf(payload: ExportRequest):
             if line in {"---", "***"}:
                 story.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#D8DCE5"), spaceBefore=5, spaceAfter=9))
                 continue
-            heading = re.match(r"^(#{1,3})\\s+(.*)$", line)
-            bullet = re.match(r"^[-*]\\s+(.*)$", line)
-            numbered = re.match(r"^\\d+[.)]\\s+(.*)$", line)
+            heading = re.match(r"^(#{1,3})\s+(.*)$", line)
+            bullet = re.match(r"^[-*]\s+(.*)$", line)
+            numbered = re.match(r"^\d+[.)]\s+(.*)$", line)
             safe = escape(line)
-            safe = re.sub(r"\\*\\*(.*?)\\*\\*", r"<b>\\1</b>", safe)
-            safe = re.sub(r"\\*(.*?)\\*", r"<i>\\1</i>", safe)
+            safe = re.sub(r"\*\*(.*?)\*\*", r"<b>\\1</b>", safe)
+            safe = re.sub(r"\*(.*?)\*", r"<i>\\1</i>", safe)
             if heading:
                 story.append(Paragraph(escape(heading.group(2).replace("**", "")), styles["DocTitle"] if len(heading.group(1)) == 1 else styles["DocHeading"]))
             elif bullet:
-                story.append(Paragraph("•　" + re.sub(r"\\*\\*(.*?)\\*\\*", r"<b>\\1</b>", escape(bullet.group(1))), styles["DocBody"]))
+                story.append(Paragraph("•　" + re.sub(r"\*\*(.*?)\*\*", r"<b>\\1</b>", escape(bullet.group(1))), styles["DocBody"]))
             elif numbered:
                 story.append(Paragraph(escape(line), styles["DocBody"]))
             else:
