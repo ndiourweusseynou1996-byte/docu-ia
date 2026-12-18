@@ -42,13 +42,24 @@ async def generate_document(payload: GenerateRequest):
     if not GROQ_API_KEY:
         raise HTTPException(status_code=503, detail="Le service IA n’est pas encore configuré. La variable GROQ_API_KEY doit être ajoutée aux variables secrètes du serveur.")
     prompt = (
-        "Tu es l’assistant rédactionnel de DOCU’IA. Rédige en français un document complet, "
-        "clair, structuré et directement exploitable. N’invente pas de faits, de dates, de noms "
-        "ou de chiffres qui ne sont pas fournis. Signale les informations manquantes entre crochets.\n\n"
+        "Tu es le rédacteur professionnel de DOCU’IA. Produis un document en français, "
+        "soigné, naturel, cohérent et prêt à être relu puis utilisé. "
+        "Respecte strictement les informations fournies : n’invente aucun nom, fait, chiffre, "
+        "date, décision, citation, référence juridique ou engagement. "
+        "N’utilise jamais de tableau Markdown ni de lignes contenant des barres verticales. "
+        "Privilégie des titres clairs, des paragraphes et des listes à puces. "
+        "Ne produis pas un modèle générique rempli de rubriques fictives. "
+        "Si des informations essentielles manquent, rédige uniquement les parties possibles "
+        "et termine par une courte rubrique « Informations à compléter » qui liste précisément "
+        "les éléments manquants. Ne multiplie pas les champs entre crochets dans le corps du document. "
+        "Pour une lettre administrative, respecte les usages épistolaires et n’affirme une interdiction, "
+        "une sanction ou un pouvoir légal que si son fondement est fourni. "
+        "Pour un compte rendu, distingue clairement les faits rapportés, les décisions confirmées "
+        "et les actions proposées. Réponds directement par le document, sans commentaire préalable.\n\n"
         f"Type de document : {payload.document_type}\n"
         f"Sujet : {payload.subject}\n"
         f"Ton souhaité : {payload.tone}\n"
-        f"Consignes complémentaires : {payload.instructions or 'Aucune'}"
+        f"Informations et consignes fournies : {payload.instructions or 'Aucune information complémentaire.'}"
     )
     try:
         async with httpx.AsyncClient(timeout=90) as client:
