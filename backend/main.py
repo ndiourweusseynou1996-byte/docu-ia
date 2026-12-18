@@ -8,7 +8,9 @@ from pydantic import BaseModel, Field
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-TEXT_MODEL = os.getenv("GROQ_TEXT_MODEL", "llama-3.3-70b-versatile")
+_configured_text_model = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-20b")
+# Llama 3.3 70B was retired on Groq for standard developer accounts.
+TEXT_MODEL = "openai/gpt-oss-20b" if _configured_text_model == "llama-3.3-70b-versatile" else _configured_text_model
 AUDIO_MODEL = os.getenv("GROQ_AUDIO_MODEL", "whisper-large-v3-turbo")
 
 app = FastAPI(title="DOCU’IA API", description="API sécurisée de l’assistant documentaire.", version="0.2.0")
@@ -84,8 +86,8 @@ async def generate_document(payload: GenerateRequest):
 
 @app.post("/api/transcribe")
 async def transcribe_audio(file: UploadFile = File(...)):
-    if not OPENAI_API_KEY:
-        raise HTTPException(status_code=503, detail="La transcription n’est pas encore configurée. La clé API doit être ajoutée aux variables secrètes du serveur.")
+    if not GROQ_API_KEY:
+        raise HTTPException(status_code=503, detail="La transcription n’est pas encore configurée. La variable GROQ_API_KEY doit être ajoutée aux variables secrètes du serveur.")
     allowed = {".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".wav", ".webm", ".ogg", ".flac"}
     filename = file.filename or "audio"
     ext = os.path.splitext(filename.lower())[1]
@@ -102,7 +104,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
         async with httpx.AsyncClient(timeout=180) as client:
             response = await client.post(
                 f"{GROQ_BASE_URL}/audio/transcriptions",
-                headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
                 data=data,
                 files=files,
             )
@@ -114,7 +116,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
                 reason = "Réponse fournisseur illisible"
             raise HTTPException(
                 status_code=502,
-                detail=f"Erreur OpenAI ({response.status_code}) : {reason}. Vérifiez la clé Groq et le modèle audio configuré."
+                detail=f"Erreur Groq ({response.status_code}) : {reason}. Vérifiez la clé Groq et le modèle audio configuré."
             )
         result = response.json()
         transcript = result.get("text", "")
