@@ -145,23 +145,61 @@ def _safe_filename(name: str) -> str:
 def _markdown_parts(line: str):
     return re.split(r"(\*\*.*?\*\*)", line)
 
+def _clean_inline(text: str) -> str:
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = text.replace("**", "").replace("__", "")
+    return text.strip()
+
+def _page_number(paragraph):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    run = paragraph.add_run()
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), "PAGE")
+    run._r.addnext(field)
+
 @app.post("/api/export/docx")
 async def export_docx(payload: ExportRequest):
     try:
         from docx import Document
         from docx.shared import Pt, Inches, RGBColor
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        from docx.enum.section import WD_SECTION
         doc = Document()
         section = doc.sections[0]
-        section.top_margin = Inches(0.8)
-        section.bottom_margin = Inches(0.8)
-        style = doc.styles["Normal"]
-        style.font.name = "Arial"
-        style.font.size = Pt(11)
-        style.font.color.rgb = RGBColor(38, 48, 65)
+        section.top_margin = Inches(0.85)
+        section.bottom_margin = Inches(0.75)
+        section.left_margin = Inches(0.9)
+        section.right_margin = Inches(0.9)
+        normal = doc.styles["Normal"]
+        normal.font.name = "Arial"
+        normal.font.size = Pt(10.5)
+        normal.font.color.rgb = RGBColor(38, 48, 65)
+        normal.paragraph_format.space_after = Pt(7)
+        normal.paragraph_format.line_spacing = 1.15
+        for style_name, size in [("Title", 19), ("Heading 1", 15), ("Heading 2", 12)]:
+            st = doc.styles[style_name]
+            st.font.name = "Arial"
+            st.font.size = Pt(size)
+            st.font.bold = True
+            st.font.color.rgb = RGBColor(79, 63, 126)
+        header = section.header.paragraphs[0]
+        header.text = "DOCU’IA  |  STUDIO DOCUMENTAIRE"
+        header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        for run in header.runs:
+            run.font.name = "Arial"
+            run.font.size = Pt(8)
+            run.font.color.rgb = RGBColor(125, 133, 150)
+        footer = section.footer.paragraphs[0]
+        footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        fr = footer.add_run("Document préparé avec DOCU’IA  •  Page ")
+        fr.font.size = Pt(8)
+        fr.font.color.rgb = RGBColor(125, 133, 150)
+        _page_number(footer)
+        first_heading = True
         for raw in payload.text.splitlines():
             line = raw.strip()
             if not line:
-                doc.add_paragraph()
                 continue
             if line in {"---", "***"}:
                 continue
@@ -169,8 +207,13 @@ async def export_docx(payload: ExportRequest):
             bullet = re.match(r"^[-*]\s+(.*)$", line)
             numbered = re.match(r"^\d+[.)]\s+(.*)$", line)
             if heading:
-                p = doc.add_heading(heading.group(2).replace("**", ""), level=min(len(heading.group(1)), 3))
-            elif bullet:
+                level = min(len(heading.group(1)), 2)
+                clean = _clean_inline(heading.group(2))
+                p = doc.add_paragraph(style="Title" if first_heading and level == 1 else f"Heading {level}")
+                p.add_run(clean)
+                first_heading = False
+                continue
+            if bullet:
                 p = doc.add_paragraph(style="List Bullet")
                 line = bullet.group(1)
             elif numbered:
@@ -178,11 +221,10 @@ async def export_docx(payload: ExportRequest):
                 line = numbered.group(1)
             else:
                 p = doc.add_paragraph()
-            if not heading:
-                for part in _markdown_parts(line):
-                    bold = part.startswith("**") and part.endswith("**")
-                    run = p.add_run(part[2:-2] if bold else part)
-                    run.bold = bold
+            for part in _markdown_parts(line):
+                bold = part.startswith("**") and part.endswith("**")
+                run = p.add_run(part[2:-2] if bold else part)
+                run.bold = bold
         output = BytesIO()
         doc.save(output)
         output.seek(0)
@@ -195,42 +237,71 @@ async def export_docx(payload: ExportRequest):
 async def export_pdf(payload: ExportRequest):
     try:
         from reportlab.lib import colors
-        from reportlab.lib.enums import TA_LEFT
+        from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib.units import cm
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, ListFlowable, ListItem, HRFlowable
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable, KeepTogether
         from xml.sax.saxutils import escape
         output = BytesIO()
-        pdf = SimpleDocTemplate(output, pagesize=A4, rightMargin=2.1*cm, leftMargin=2.1*cm, topMargin=2*cm, bottomMargin=2*cm, title=payload.filename)
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(name="DocTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=18, leading=23, textColor=colors.HexColor("#263041"), alignment=TA_LEFT, spaceAfter=14))
-        styles.add(ParagraphStyle(name="DocHeading", parent=styles["Heading2"], fontSize=13, leading=17, textColor=colors.HexColor("#5D4C91"), spaceBefore=12, spaceAfter=6))
-        styles.add(ParagraphStyle(name="DocBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=10.5, leading=16, textColor=colors.HexColor("#263041"), spaceAfter=7))
+        ink = colors.HexColor("#263041")
+        violet = colors.HexColor("#594987")
+        muted = colors.HexColor("#8791A2")
+        styles.add(ParagraphStyle(name="DocMainTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=19, leading=24, textColor=ink, alignment=TA_LEFT, spaceBefore=4, spaceAfter=16))
+        styles.add(ParagraphStyle(name="DocSection", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=13, leading=17, textColor=violet, spaceBefore=13, spaceAfter=6, keepWithNext=True))
+        styles.add(ParagraphStyle(name="DocSubsection", parent=styles["Heading3"], fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=ink, spaceBefore=9, spaceAfter=4, keepWithNext=True))
+        styles.add(ParagraphStyle(name="DocBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=10.5, leading=16, textColor=ink, spaceAfter=7, alignment=TA_LEFT))
+        styles.add(ParagraphStyle(name="DocList", parent=styles["BodyText"], fontName="Helvetica", fontSize=10.5, leading=15, textColor=ink, leftIndent=15, firstLineIndent=-9, spaceAfter=4))
+        def page_decor(canvas, document):
+            canvas.saveState()
+            width, height = A4
+            canvas.setStrokeColor(colors.HexColor("#E1E4EB"))
+            canvas.setLineWidth(.5)
+            canvas.line(2.1*cm, height-1.35*cm, width-2.1*cm, height-1.35*cm)
+            canvas.setFont("Helvetica", 8)
+            canvas.setFillColor(muted)
+            canvas.drawRightString(width-2.1*cm, height-1.05*cm, "DOCU’IA  |  STUDIO DOCUMENTAIRE")
+            canvas.line(2.1*cm, 1.35*cm, width-2.1*cm, 1.35*cm)
+            canvas.drawString(2.1*cm, .95*cm, "Document préparé avec DOCU’IA")
+            canvas.drawRightString(width-2.1*cm, .95*cm, f"Page {document.page}")
+            canvas.restoreState()
+        pdf = SimpleDocTemplate(output, pagesize=A4, rightMargin=2.1*cm, leftMargin=2.1*cm, topMargin=2*cm, bottomMargin=2*cm, title=_safe_filename(payload.filename), author="DOCU’IA")
         story = []
+        first_heading = True
         for raw in payload.text.splitlines():
             line = raw.strip()
             if not line:
-                story.append(Spacer(1, 5))
+                story.append(Spacer(1, 4))
                 continue
             if line in {"---", "***"}:
-                story.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#D8DCE5"), spaceBefore=5, spaceAfter=9))
+                story.append(HRFlowable(width="100%", thickness=.6, color=colors.HexColor("#D8DCE5"), spaceBefore=5, spaceAfter=9))
                 continue
             heading = re.match(r"^(#{1,3})\s+(.*)$", line)
             bullet = re.match(r"^[-*]\s+(.*)$", line)
-            numbered = re.match(r"^\d+[.)]\s+(.*)$", line)
-            safe = escape(line)
-            safe = re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", safe)
-            safe = re.sub(r"\*(.*?)\*", r"<i>\1</i>", safe)
+            numbered = re.match(r"^(\d+)[.)]\s+(.*)$", line)
             if heading:
-                story.append(Paragraph(escape(heading.group(2).replace("**", "")), styles["DocTitle"] if len(heading.group(1)) == 1 else styles["DocHeading"]))
-            elif bullet:
-                story.append(Paragraph("•　" + re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", escape(bullet.group(1))), styles["DocBody"]))
+                level = len(heading.group(1))
+                clean = escape(_clean_inline(heading.group(2)))
+                style = styles["DocMainTitle"] if first_heading and level == 1 else (styles["DocSection"] if level <= 2 else styles["DocSubsection"])
+                story.append(Paragraph(clean, style))
+                first_heading = False
+                continue
+            if bullet:
+                content = bullet.group(1)
+                prefix = "•"
             elif numbered:
-                story.append(Paragraph(escape(line), styles["DocBody"]))
+                content = numbered.group(2)
+                prefix = numbered.group(1) + "."
             else:
-                story.append(Paragraph(safe, styles["DocBody"]))
-        pdf.build(story)
+                content = line
+                prefix = ""
+            safe = escape(content)
+            safe = re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", safe)
+            safe = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<i>\1</i>", safe)
+            paragraph = (prefix + "　" if prefix else "") + safe
+            story.append(Paragraph(paragraph, styles["DocList"] if prefix else styles["DocBody"]))
+        pdf.build(story, onFirstPage=page_decor, onLaterPages=page_decor)
         output.seek(0)
         filename = _safe_filename(payload.filename) + ".pdf"
         return StreamingResponse(output, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
