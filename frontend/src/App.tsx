@@ -63,7 +63,7 @@ const intakeFields:Record<string,{key:string;label:string;placeholder:string}[]>
 
 const sizeText=(n:number)=>n<1048576?Math.round(n/1024)+' Ko':(n/1048576).toFixed(1)+' Mo';
 async function apiError(response:Response){try{const data=await response.json();return data.detail||'Une erreur est survenue.';}catch{return 'Le serveur ne répond pas correctement.';}}
-function saveTextFile(text:string,name:string){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function saveTextFile(text:string,name:string){const blob=new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),60000);}
 
 export default function App(){
  const picker=useRef<HTMLInputElement>(null),audioPicker=useRef<HTMLInputElement>(null),brandImagePicker=useRef<HTMLInputElement>(null);
