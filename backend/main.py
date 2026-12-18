@@ -222,7 +222,14 @@ async def export_docx(payload: ExportRequest):
             st.font.size = Pt(size)
             st.font.bold = True
             st.font.color.rgb = RGBColor(79, 63, 126)
-        header = section.header.paragraphs[0]
+        image_bytes = _brand_image_bytes(payload.brand_image)
+        if image_bytes:
+            logo_p = section.header.paragraphs[0]
+            logo_p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            logo_p.add_run().add_picture(BytesIO(image_bytes), width=Inches(0.85))
+            header = section.header.add_paragraph()
+        else:
+            header = section.header.paragraphs[0]
         header.text = "DOCU’IA  |  STUDIO DOCUMENTAIRE"
         header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         for run in header.runs:
