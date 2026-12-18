@@ -85,3 +85,27 @@ select.work-input{color-scheme:dark}
 .poster-content ul,.poster-content ol{padding-left:1.3em}
 .poster-footer{position:relative;z-index:1;border-top:1px solid #d8c7ff66;padding-top:15px;color:#d9c8ff;font-size:10px;letter-spacing:1px;text-align:center}
 .poster-download{margin-top:12px}
+
+
+/* Identités visuelles professionnelles du studio d'affiches */
+.poster-preview{min-height:570px;padding:34px 28px 24px}
+.poster-preview:before{inset:14px;border-width:2px}
+.poster-brand{font-size:11px;letter-spacing:2px;min-height:72px}
+.poster-brand img{max-width:116px;max-height:82px;padding:6px}
+.poster-content{margin:42px 10px;max-width:100%}
+.poster-content h1{font-size:clamp(34px,8vw,58px);letter-spacing:-1px}
+.poster-content h2{font-size:clamp(25px,6vw,39px)}
+.poster-content p,.poster-content li{font-size:clamp(16px,4vw,22px);line-height:1.5}
+.poster-institutionnel{background:linear-gradient(145deg,#102b46,#245b73 70%,#17384d);border-radius:5px}
+.poster-institutionnel:before{border-color:#d9bd7899;border-radius:2px}
+.poster-institutionnel .poster-brand,.poster-institutionnel .poster-content h1,.poster-institutionnel .poster-content h2,.poster-institutionnel .poster-content h3,.poster-institutionnel .poster-footer{color:#e8cf91}
+.poster-evenementiel{background:radial-gradient(circle at 90% 10%,#b44b8e 0,transparent 34%),linear-gradient(145deg,#32115e,#8c2d82 70%,#4a1b67)}
+.poster-evenementiel:before{border-color:#ffca7299}
+.poster-evenementiel .poster-brand,.poster-evenementiel .poster-content h1,.poster-evenementiel .poster-content h2,.poster-evenementiel .poster-content h3,.poster-evenementiel .poster-footer{color:#ffda91}
+.poster-associatif{background:radial-gradient(circle at 8% 90%,#438b67 0,transparent 36%),linear-gradient(145deg,#123c35,#28745d 70%,#174b40)}
+.poster-associatif:before{border-color:#e5d39b99}
+.poster-associatif .poster-brand,.poster-associatif .poster-content h1,.poster-associatif .poster-content h2,.poster-associatif .poster-content h3,.poster-associatif .poster-footer{color:#e5d39b}
+.poster-sensibilisation{background:radial-gradient(circle at 95% 6%,#d36b37 0,transparent 34%),linear-gradient(145deg,#182b38,#b34b2d 78%,#713322)}
+.poster-sensibilisation:before{border-color:#f4d36b99}
+.poster-sensibilisation .poster-brand,.poster-sensibilisation .poster-content h1,.poster-sensibilisation .poster-content h2,.poster-sensibilisation .poster-content h3,.poster-sensibilisation .poster-footer{color:#f4d36b}
+@media(max-width:600px){.poster-preview{min-height:540px;padding:28px 20px 20px}.poster-content{margin:30px 4px}.poster-brand{font-size:9px;letter-spacing:1px}}
