@@ -6,10 +6,10 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-OPENAI_BASE_URL = "https://api.openai.com/v1"
-TEXT_MODEL = os.getenv("OPENAI_TEXT_MODEL", "gpt-6-luna")
-AUDIO_MODEL = os.getenv("OPENAI_AUDIO_MODEL", "gpt-transcribe")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+TEXT_MODEL = os.getenv("GROQ_TEXT_MODEL", "llama-3.3-70b-versatile")
+AUDIO_MODEL = os.getenv("GROQ_AUDIO_MODEL", "whisper-large-v3-turbo")
 
 app = FastAPI(title="DOCU’IA API", description="API sécurisée de l’assistant documentaire.", version="0.2.0")
 origins = [item.strip() for item in os.getenv("FRONTEND_ORIGINS", "*").split(",") if item.strip()]
@@ -37,8 +37,8 @@ async def health_check():
 
 @app.post("/api/generate")
 async def generate_document(payload: GenerateRequest):
-    if not OPENAI_API_KEY:
-        raise HTTPException(status_code=503, detail="Le service IA n’est pas encore configuré. La clé API doit être ajoutée aux variables secrètes du serveur.")
+    if not GROQ_API_KEY:
+        raise HTTPException(status_code=503, detail="Le service IA n’est pas encore configuré. La variable GROQ_API_KEY doit être ajoutée aux variables secrètes du serveur.")
     prompt = (
         "Tu es l’assistant rédactionnel de DOCU’IA. Rédige en français un document complet, "
         "clair, structuré et directement exploitable. N’invente pas de faits, de dates, de noms "
@@ -51,9 +51,9 @@ async def generate_document(payload: GenerateRequest):
     try:
         async with httpx.AsyncClient(timeout=90) as client:
             response = await client.post(
-                f"{OPENAI_BASE_URL}/responses",
-                headers={"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"},
-                json={"model": TEXT_MODEL, "input": prompt},
+                f"{GROQ_BASE_URL}/chat/completions",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                json={"model": TEXT_MODEL, "messages": [{"role": "user", "content": prompt}], "temperature": 0.4},
             )
         if response.is_error:
             try:
@@ -63,10 +63,10 @@ async def generate_document(payload: GenerateRequest):
                 reason = "Réponse fournisseur illisible"
             raise HTTPException(
                 status_code=502,
-                detail=f"Erreur OpenAI ({response.status_code}) : {reason}. Vérifiez la clé API, les crédits et le modèle configuré."
+                detail=f"Erreur Groq ({response.status_code}) : {reason}. Vérifiez la clé Groq et le modèle configuré."
             )
         data = response.json()
-        text = data.get("output_text", "")
+        text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
         if not text:
             text = "\n".join(
                 block.get("text", "")
@@ -101,7 +101,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
     try:
         async with httpx.AsyncClient(timeout=180) as client:
             response = await client.post(
-                f"{OPENAI_BASE_URL}/audio/transcriptions",
+                f"{GROQ_BASE_URL}/audio/transcriptions",
                 headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
                 data=data,
                 files=files,
@@ -114,7 +114,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
                 reason = "Réponse fournisseur illisible"
             raise HTTPException(
                 status_code=502,
-                detail=f"Erreur OpenAI ({response.status_code}) : {reason}. Vérifiez la clé API, les crédits et le modèle audio configuré."
+                detail=f"Erreur OpenAI ({response.status_code}) : {reason}. Vérifiez la clé Groq et le modèle audio configuré."
             )
         result = response.json()
         transcript = result.get("text", "")
