@@ -35,3 +35,8 @@ select.work-input{color-scheme:dark}
 .result-text{line-height:1.65;resize:vertical;min-height:180px}
 .result-area>small{display:block;color:#8f9db2;margin-top:8px}
 @media(max-width:600px){.modal-backdrop{padding:8px;align-items:flex-end}.work-modal{max-height:94vh;padding:20px 16px;border-radius:20px}.modal-heading h2{font-size:21px}.result-actions{align-items:flex-start;flex-direction:column}}
+
+
+.api-error{margin-top:14px;padding:14px 16px;border:1px solid #9b4b5a;background:#3a1d2a;border-radius:10px;color:#ffe3e8;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.api-error b{display:block;color:#ffb9c5;margin-bottom:5px}
+.api-error p{margin:0}
