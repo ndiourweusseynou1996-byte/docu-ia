@@ -220,12 +220,12 @@ async def export_pdf(payload: ExportRequest):
             bullet = re.match(r"^[-*]\s+(.*)$", line)
             numbered = re.match(r"^\d+[.)]\s+(.*)$", line)
             safe = escape(line)
-            safe = re.sub(r"\*\*(.*?)\*\*", r"<b>\\1</b>", safe)
-            safe = re.sub(r"\*(.*?)\*", r"<i>\\1</i>", safe)
+            safe = re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", safe)
+            safe = re.sub(r"\*(.*?)\*", r"<i>\1</i>", safe)
             if heading:
                 story.append(Paragraph(escape(heading.group(2).replace("**", "")), styles["DocTitle"] if len(heading.group(1)) == 1 else styles["DocHeading"]))
             elif bullet:
-                story.append(Paragraph("•　" + re.sub(r"\*\*(.*?)\*\*", r"<b>\\1</b>", escape(bullet.group(1))), styles["DocBody"]))
+                story.append(Paragraph("•　" + re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", escape(bullet.group(1))), styles["DocBody"]))
             elif numbered:
                 story.append(Paragraph(escape(line), styles["DocBody"]))
             else:
