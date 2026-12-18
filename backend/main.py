@@ -303,6 +303,7 @@ async def export_pdf(payload: ExportRequest):
         styles.add(ParagraphStyle(name="DocSubsection", parent=styles["Heading3"], fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=ink, spaceBefore=9, spaceAfter=4, keepWithNext=True))
         styles.add(ParagraphStyle(name="DocBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=10.5, leading=16, textColor=ink, spaceAfter=7, alignment=TA_LEFT))
         styles.add(ParagraphStyle(name="DocList", parent=styles["BodyText"], fontName="Helvetica", fontSize=10.5, leading=15, textColor=ink, leftIndent=15, firstLineIndent=-9, spaceAfter=4))
+        brand_bytes = _brand_image_bytes(payload.brand_image)
         def page_decor(canvas, document):
             canvas.saveState()
             width, height = A4
