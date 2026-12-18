@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_BASE_URL = "https://api.openai.com/v1"
-TEXT_MODEL = os.getenv("OPENAI_TEXT_MODEL", "gpt-6.3-astra")
+TEXT_MODEL = os.getenv("OPENAI_TEXT_MODEL", "gpt-6-luna")
 AUDIO_MODEL = os.getenv("OPENAI_AUDIO_MODEL", "gpt-transcribe")
 
 app = FastAPI(title="DOCU’IA API", description="API sécurisée de l’assistant documentaire.", version="0.2.0")
@@ -75,7 +75,7 @@ async def generate_document(payload: GenerateRequest):
         raise HTTPException(status_code=502, detail="Impossible de joindre le service IA.")
 
 @app.post("/api/transcribe")
-async def transcribe_audio(file: UploadFile = File(...), language: Optional[str] = Form(default=None)):
+async def transcribe_audio(file: UploadFile = File(...)):
     if not OPENAI_API_KEY:
         raise HTTPException(status_code=503, detail="La transcription n’est pas encore configurée. La clé API doit être ajoutée aux variables secrètes du serveur.")
     allowed = {".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".wav", ".webm", ".ogg", ".flac"}
@@ -90,8 +90,6 @@ async def transcribe_audio(file: UploadFile = File(...), language: Optional[str]
         raise HTTPException(status_code=413, detail="Le fichier dépasse la limite de 25 Mo.")
     files = {"file": (filename, content, file.content_type or "application/octet-stream")}
     data = {"model": AUDIO_MODEL}
-    if language:
-        data["language"] = language
     try:
         async with httpx.AsyncClient(timeout=180) as client:
             response = await client.post(
