@@ -142,6 +142,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
 
 # Export professionnel DOCX et PDF
 from io import BytesIO
+import base64
 import re
 from fastapi.responses import StreamingResponse
 
@@ -150,8 +151,23 @@ class ExportRequest(BaseModel):
     filename: str = Field(default="document-docu-ia", max_length=100)
     signature: str = Field(default="Ndiour-senegal", max_length=60)
     show_signature: bool = True
+    brand_image: Optional[str] = Field(default="", max_length=1500000)
 
-def _safe_filename(name: str) -> str:
+def _brand_image_bytes(data_url: str) -> Optional[bytes]:
+    if not data_url:
+        return None
+    match = re.fullmatch(r"data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)", data_url)
+    if not match:
+        raise HTTPException(status_code=400, detail="Image invalide. Utilisez PNG, JPG ou WebP.")
+    try:
+        raw = base64.b64decode(match.group(2), validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Impossible de lire l’image du logo ou cachet.")
+    if len(raw) > 1024 * 1024:
+        raise HTTPException(status_code=413, detail="L’image dépasse la limite de 1 Mo.")
+    return raw
+
+def _safe_filename(name: str):
     cleaned = re.sub(r"[^A-Za-z0-9_-]+", "-", name).strip("-_")
     return (cleaned or "document-docu-ia")[:80]
 
@@ -178,6 +194,7 @@ async def export_docx(payload: ExportRequest):
         from docx.shared import Pt, Inches, RGBColor
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         from docx.enum.section import WD_SECTION
+        from docx.shared import Inches as DocxInches
         doc = Document()
         section = doc.sections[0]
         section.top_margin = Inches(0.85)
@@ -273,6 +290,12 @@ async def export_pdf(payload: ExportRequest):
         def page_decor(canvas, document):
             canvas.saveState()
             width, height = A4
+            if brand_bytes:
+                from reportlab.lib.utils import ImageReader
+                try:
+                    canvas.drawImage(ImageReader(BytesIO(brand_bytes)), 2.1*cm, height-2.0*cm, width=1.2*cm, height=1.0*cm, preserveAspectRatio=True, mask="auto")
+                except Exception:
+                    pass
             canvas.setStrokeColor(colors.HexColor("#E1E4EB"))
             canvas.setLineWidth(.5)
             canvas.line(2.1*cm, height-1.35*cm, width-2.1*cm, height-1.35*cm)
