@@ -53,3 +53,17 @@ select.work-input{color-scheme:dark}
 .intake-field{display:block;margin-top:13px}
 .intake-field span{display:block;color:#c4cde0;font-size:13px;font-weight:700;margin-bottom:7px}
 .intake-field input{font-size:14px}
+
+
+/* Editeur source discret : l'aperçu propre reste prioritaire */
+.source-details{margin-top:14px;border:1px solid #34445d;border-radius:10px;padding:12px 14px;color:#c6d0e1;background:#101c2d}
+.source-details summary{cursor:pointer;font-size:13px;font-weight:700;color:#c8b4ff}
+.source-details p{font-size:12px;color:#9eacc1;line-height:1.5;margin:10px 0}
+.source-details .source-editor{margin-top:4px}
+.document-preview{font-family:Arial,Helvetica,sans-serif;font-size:15px;min-height:180px}
+.document-preview h1{font-size:25px}
+.document-preview h2{font-size:21px}
+.document-preview h3{font-size:18px}
+.document-preview blockquote{margin:14px 0;padding:8px 14px;border-left:3px solid #a995ed;color:#4b5568;background:#f6f4fb}
+.document-preview table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+.document-preview th,.document-preview td{border:1px solid #d9deea;padding:8px;text-align:left}
