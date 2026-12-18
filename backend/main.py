@@ -127,3 +127,112 @@ async def transcribe_audio(file: UploadFile = File(...)):
         raise HTTPException(status_code=504, detail="La transcription prend trop de temps. Réessayez avec un fichier plus court.")
     except httpx.RequestError:
         raise HTTPException(status_code=502, detail="Impossible de joindre le service de transcription.")
+
+
+# Export professionnel DOCX et PDF
+from io import BytesIO
+import re
+from fastapi.responses import StreamingResponse
+
+class ExportRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=100000)
+    filename: str = Field(default="document-docu-ia", max_length=100)
+
+def _safe_filename(name: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_-]+", "-", name).strip("-_")
+    return (cleaned or "document-docu-ia")[:80]
+
+def _markdown_parts(line: str):
+    return re.split(r"(\\*\\*.*?\\*\\*)", line)
+
+@app.post("/api/export/docx")
+async def export_docx(payload: ExportRequest):
+    try:
+        from docx import Document
+        from docx.shared import Pt, Inches, RGBColor
+        doc = Document()
+        section = doc.sections[0]
+        section.top_margin = Inches(0.8)
+        section.bottom_margin = Inches(0.8)
+        style = doc.styles["Normal"]
+        style.font.name = "Arial"
+        style.font.size = Pt(11)
+        style.font.color.rgb = RGBColor(38, 48, 65)
+        for raw in payload.text.splitlines():
+            line = raw.strip()
+            if not line:
+                doc.add_paragraph()
+                continue
+            if line in {"---", "***"}:
+                continue
+            heading = re.match(r"^(#{1,3})\\s+(.*)$", line)
+            bullet = re.match(r"^[-*]\\s+(.*)$", line)
+            numbered = re.match(r"^\\d+[.)]\\s+(.*)$", line)
+            if heading:
+                p = doc.add_heading(heading.group(2).replace("**", ""), level=min(len(heading.group(1)), 3))
+            elif bullet:
+                p = doc.add_paragraph(style="List Bullet")
+                line = bullet.group(1)
+            elif numbered:
+                p = doc.add_paragraph(style="List Number")
+                line = numbered.group(1)
+            else:
+                p = doc.add_paragraph()
+            if not heading:
+                for part in _markdown_parts(line):
+                    bold = part.startswith("**") and part.endswith("**")
+                    run = p.add_run(part[2:-2] if bold else part)
+                    run.bold = bold
+        output = BytesIO()
+        doc.save(output)
+        output.seek(0)
+        filename = _safe_filename(payload.filename) + ".docx"
+        return StreamingResponse(output, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+    except ImportError:
+        raise HTTPException(status_code=503, detail="L’export Word n’est pas encore installé sur le serveur.")
+
+@app.post("/api/export/pdf")
+async def export_pdf(payload: ExportRequest):
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.enums import TA_LEFT
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib.units import cm
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, ListFlowable, ListItem, HRFlowable
+        from xml.sax.saxutils import escape
+        output = BytesIO()
+        pdf = SimpleDocTemplate(output, pagesize=A4, rightMargin=2.1*cm, leftMargin=2.1*cm, topMargin=2*cm, bottomMargin=2*cm, title=payload.filename)
+        styles = getSampleStyleSheet()
+        styles.add(ParagraphStyle(name="DocTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=18, leading=23, textColor=colors.HexColor("#263041"), alignment=TA_LEFT, spaceAfter=14))
+        styles.add(ParagraphStyle(name="DocHeading", parent=styles["Heading2"], fontSize=13, leading=17, textColor=colors.HexColor("#5D4C91"), spaceBefore=12, spaceAfter=6))
+        styles.add(ParagraphStyle(name="DocBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=10.5, leading=16, textColor=colors.HexColor("#263041"), spaceAfter=7))
+        story = []
+        for raw in payload.text.splitlines():
+            line = raw.strip()
+            if not line:
+                story.append(Spacer(1, 5))
+                continue
+            if line in {"---", "***"}:
+                story.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#D8DCE5"), spaceBefore=5, spaceAfter=9))
+                continue
+            heading = re.match(r"^(#{1,3})\\s+(.*)$", line)
+            bullet = re.match(r"^[-*]\\s+(.*)$", line)
+            numbered = re.match(r"^\\d+[.)]\\s+(.*)$", line)
+            safe = escape(line)
+            safe = re.sub(r"\\*\\*(.*?)\\*\\*", r"<b>\\1</b>", safe)
+            safe = re.sub(r"\\*(.*?)\\*", r"<i>\\1</i>", safe)
+            if heading:
+                story.append(Paragraph(escape(heading.group(2).replace("**", "")), styles["DocTitle"] if len(heading.group(1)) == 1 else styles["DocHeading"]))
+            elif bullet:
+                story.append(Paragraph("•　" + re.sub(r"\\*\\*(.*?)\\*\\*", r"<b>\\1</b>", escape(bullet.group(1))), styles["DocBody"]))
+            elif numbered:
+                story.append(Paragraph(escape(line), styles["DocBody"]))
+            else:
+                story.append(Paragraph(safe, styles["DocBody"]))
+        pdf.build(story)
+        output.seek(0)
+        filename = _safe_filename(payload.filename) + ".pdf"
+        return StreamingResponse(output, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+    except ImportError:
+        raise HTTPException(status_code=503, detail="L’export PDF n’est pas encore installé sur le serveur.")
