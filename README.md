@@ -27,7 +27,7 @@ Variables d’environnement à ajouter dans le service backend :
 
 - `OPENAI_API_KEY` : clé API OpenAI privée (ne jamais la mettre dans GitHub ni dans le frontend).
 - `FRONTEND_ORIGINS` : `https://docu-ia.onrender.com`
-- `OPENAI_TEXT_MODEL` : `gpt-6.3-astra` (valeur par défaut du code).
+- `OPENAI_TEXT_MODEL` : `gpt-6-luna` (modèle économique par défaut ; modifiable).
 - `OPENAI_AUDIO_MODEL` : `gpt-transcribe` (valeur par défaut du code).
 
 Après le déploiement du backend, copier son URL Render (par exemple `https://docu-ia-api.onrender.com`) puis l’ajouter dans le service frontend comme variable d’environnement :
