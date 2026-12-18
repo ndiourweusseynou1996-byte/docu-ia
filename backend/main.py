@@ -203,7 +203,7 @@ async def export_docx(payload: ExportRequest):
             run.font.color.rgb = RGBColor(125, 133, 150)
         footer = section.footer.paragraphs[0]
         footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        fr = footer.add_run("Document préparé avec DOCU’IA  •  Page ")
+        fr = footer.add_run("Document préparé avec DOCU’IA  •  Ndiour-senegal  •  Page ")
         fr.font.size = Pt(8)
         fr.font.color.rgb = RGBColor(125, 133, 150)
         _page_number(footer)
@@ -275,6 +275,7 @@ async def export_pdf(payload: ExportRequest):
             canvas.drawRightString(width-2.1*cm, height-1.05*cm, "DOCU’IA  |  STUDIO DOCUMENTAIRE")
             canvas.line(2.1*cm, 1.35*cm, width-2.1*cm, 1.35*cm)
             canvas.drawString(2.1*cm, .95*cm, "Document préparé avec DOCU’IA")
+            canvas.drawCentredString(width/2, .95*cm, "Ndiour-senegal")
             canvas.drawRightString(width-2.1*cm, .95*cm, f"Page {document.page}")
             canvas.restoreState()
         pdf = SimpleDocTemplate(output, pagesize=A4, rightMargin=2.1*cm, leftMargin=2.1*cm, topMargin=2*cm, bottomMargin=2*cm, title=_safe_filename(payload.filename), author="DOCU’IA")
