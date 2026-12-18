@@ -43,3 +43,13 @@ select.work-input{color-scheme:dark}
 
 /* Aperçu mis en forme du document généré */
 .document-preview{background:#fff;color:#263041;border:1px solid #d9deea;border-radius:12px;padding:24px;margin-top:14px;line-height:1.75;overflow-wrap:anywhere}.document-preview h1,.document-preview h2,.document-preview h3{color:#493b78;line-height:1.3;margin:1.1em 0 .5em}.document-preview h1{font-size:1.5rem}.document-preview h2{font-size:1.25rem}.document-preview p{margin:.55em 0}.document-preview ul,.document-preview ol{padding-left:1.5em}.document-preview li{margin:.25em 0}.document-preview strong{font-weight:750}.document-preview hr{border:0;border-top:1px solid #d9deea;margin:1.2em 0}.result-actions span{display:flex;gap:8px;flex-wrap:wrap}.result-actions button{display:inline-flex;align-items:center;gap:6px}.result-actions button svg{width:16px;height:16px}.source-editor{margin-top:12px}
+
+
+/* Questionnaire intelligent avant rédaction */
+.intake-panel{margin-top:22px;padding:16px;border:1px solid #34445d;border-radius:14px;background:#101c2d}
+.intake-heading{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.intake-heading b{color:#e9edfa;font-size:15px}
+.intake-heading small{color:#9eacc1;line-height:1.5}
+.intake-field{display:block;margin-top:13px}
+.intake-field span{display:block;color:#c4cde0;font-size:13px;font-weight:700;margin-bottom:7px}
+.intake-field input{font-size:14px}
