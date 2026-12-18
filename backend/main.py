@@ -161,11 +161,20 @@ def _brand_image_bytes(data_url: str) -> Optional[bytes]:
         raise HTTPException(status_code=400, detail="Image invalide. Utilisez PNG, JPG ou WebP.")
     try:
         raw = base64.b64decode(match.group(2), validate=True)
+        if len(raw) > 1024 * 1024:
+            raise HTTPException(status_code=413, detail="L’image dépasse la limite de 1 Mo.")
+        from PIL import Image
+        image = Image.open(BytesIO(raw))
+        image.load()
+        if image.width > 3000 or image.height > 3000:
+            raise HTTPException(status_code=400, detail="L’image est trop grande en dimensions.")
+        output = BytesIO()
+        image.convert("RGBA").save(output, format="PNG")
+        return output.getvalue()
+    except HTTPException:
+        raise
     except Exception:
-        raise HTTPException(status_code=400, detail="Impossible de lire l’image du logo ou cachet.")
-    if len(raw) > 1024 * 1024:
-        raise HTTPException(status_code=413, detail="L’image dépasse la limite de 1 Mo.")
-    return raw
+        raise HTTPException(status_code=400, detail="Impossible de lire cette image. Essayez un fichier PNG ou JPG.")
 
 def _safe_filename(name: str):
     cleaned = re.sub(r"[^A-Za-z0-9_-]+", "-", name).strip("-_")
