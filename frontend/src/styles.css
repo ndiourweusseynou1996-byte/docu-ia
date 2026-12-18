@@ -71,3 +71,17 @@ select.work-input{color-scheme:dark}
 .signature-toggle{display:flex;align-items:center;gap:10px;margin:18px 0;color:#d8deeb;font-size:14px}.signature-toggle input{width:18px;height:18px;accent-color:#a58ae8}.settings-modal .work-input{width:100%;box-sizing:border-box}
 
 .brand-upload{display:flex;align-items:center;gap:9px;background:#27364e;border:1px solid #43536d;color:#e9eafa;border-radius:9px;padding:11px 13px;font-size:13px}.brand-upload svg{width:17px;height:17px}.brand-image-preview{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border:1px solid #34445d;border-radius:10px;background:#0c1625}.brand-image-preview img{max-width:120px;max-height:90px;object-fit:contain;background:#fff;border-radius:6px;padding:5px}.brand-image-preview button{border:0;background:none;color:#ffb9c5;font-size:12px}.brand-help{display:block;color:#94a2b7;margin-top:8px;line-height:1.5}
+
+
+/* Aperçu graphique des affiches */
+.poster-preview{position:relative;overflow:hidden;min-height:520px;margin-top:14px;padding:28px 22px 22px;border-radius:14px;color:#fff;background:radial-gradient(circle at 90% 8%,#68519a 0,transparent 34%),linear-gradient(145deg,#171b3a,#38265f 72%,#201d46);box-shadow:0 14px 35px #0003;display:flex;flex-direction:column;justify-content:space-between}
+.poster-preview:before{content:"";position:absolute;inset:12px;border:1px solid #d8c7ff66;border-radius:9px;pointer-events:none}
+.poster-brand{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#d9c8ff;font-size:10px;letter-spacing:1.5px;font-weight:800}
+.poster-brand img{max-width:90px;max-height:65px;object-fit:contain;background:#fff;border-radius:5px;padding:4px}
+.poster-content{position:relative;z-index:1;margin:35px 4px;overflow-wrap:anywhere}
+.poster-content h1,.poster-content h2,.poster-content h3{color:#e2d5ff;line-height:1.15;margin:.7em 0;font-weight:850}
+.poster-content h1{font-size:clamp(27px,7vw,44px)}.poster-content h2{font-size:clamp(22px,5vw,32px)}
+.poster-content p,.poster-content li{font-size:clamp(14px,3.6vw,19px);line-height:1.55;color:#fff}
+.poster-content ul,.poster-content ol{padding-left:1.3em}
+.poster-footer{position:relative;z-index:1;border-top:1px solid #d8c7ff66;padding-top:15px;color:#d9c8ff;font-size:10px;letter-spacing:1px;text-align:center}
+.poster-download{margin-top:12px}
