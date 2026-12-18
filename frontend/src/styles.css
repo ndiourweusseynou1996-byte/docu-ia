@@ -127,3 +127,18 @@ select.work-input{color-scheme:dark}
 .poster-associatif{background-image:radial-gradient(ellipse at 8% 90%,rgba(229,211,155,.2),transparent 35%),linear-gradient(145deg,#123c35,#28745d 70%,#174b40)}
 .poster-sensibilisation{background-image:radial-gradient(ellipse at 95% 6%,rgba(244,211,107,.2),transparent 34%),linear-gradient(145deg,#182b38,#b34b2d 78%,#713322)}
 @media(max-width:600px){.poster-preview{min-height:620px;padding:30px 22px 22px}.poster-content{margin:36px 5px 42px}.poster-brand{font-size:9px}}
+
+
+/* Outils de composition avancée des affiches */
+.poster-assets{margin:14px 0 18px;padding:15px;border:1px solid #34445d;border-radius:12px;background:#0d1929}
+.poster-assets .field-label{margin-top:12px}
+.poster-assets .field-label:first-child{margin-top:0}
+.poster-assets .secondary-action{display:inline-flex;align-items:center;gap:8px;margin:4px 8px 5px 0}
+.poster-assets .secondary-action svg{width:16px;height:16px}
+.asset-remove{border:0;background:transparent;color:#ffb8c2;font-size:12px;padding:8px}
+.poster-logos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:70%}
+.poster-logos img{max-width:74px!important;max-height:58px!important;object-fit:contain;background:#fff;border-radius:4px;padding:4px}
+.poster-photo{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;mix-blend-mode:screen;pointer-events:none}
+.poster-content,.poster-brand,.poster-footer{position:relative;z-index:1}
+.poster-content{background:linear-gradient(90deg,rgba(0,0,0,.12),transparent);border-radius:4px}
+@media(max-width:600px){.poster-logos{max-width:68%;gap:5px}.poster-logos img{max-width:48px!important;max-height:42px!important}}
