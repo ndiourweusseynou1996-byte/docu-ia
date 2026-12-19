@@ -43,3 +43,19 @@ Redéployer ensuite le frontend pour que Vite intègre cette variable.
 - Les documents importés dans la bibliothèque actuelle sont stockés localement dans le navigateur de l’appareil. Ils ne sont pas synchronisés dans le cloud.
 - Ne jamais publier une clé API dans le dépôt GitHub, dans le code frontend, dans une capture d’écran ou dans un message public.
 - La transcription automatique doit être relue, en particulier pour les noms propres, chiffres, langues mélangées et enregistrements bruyants.
+
+
+## Comptes et bibliothèque privée DOCU’IA
+
+La branche `feature/supabase-auth` prépare l’authentification Supabase par e-mail et mot de passe, la confirmation d’adresse, la récupération du mot de passe et une bibliothèque privée par compte.
+
+- Les métadonnées des fichiers sont enregistrées dans `public.documents`.
+- Les fichiers sont placés dans le bucket privé `user-documents`, sous un dossier correspondant à l’identifiant de l’utilisateur.
+- Les politiques RLS et Storage limitent la lecture, l’ajout et la suppression aux fichiers du compte connecté.
+- Les anciens fichiers IndexedDB du navigateur sont transférés vers la bibliothèque privée lors de la première connexion, puis retirés du stockage local uniquement après transfert réussi.
+- Les documents générés, les transcriptions et les exports Word/PDF sont ajoutés à l’historique privé.
+- Les préférences de signature et de logo sont isolées par compte sur l’appareil.
+
+Variables frontend requises sur Render : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` et `VITE_API_BASE_URL`. Utiliser uniquement la clé publique publishable dans le frontend ; ne jamais exposer une clé `secret` ou `service_role`.
+
+Cette branche reste une branche de préparation : vérifier le résultat du workflow de build et effectuer des tests fonctionnels avant toute fusion dans `main` ou tout déploiement en production.
