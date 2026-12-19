@@ -71,3 +71,34 @@ select.work-input{color-scheme:dark}
 .signature-toggle{display:flex;align-items:center;gap:10px;margin:18px 0;color:#d8deeb;font-size:14px}.signature-toggle input{width:18px;height:18px;accent-color:#a58ae8}.settings-modal .work-input{width:100%;box-sizing:border-box}
 
 .brand-upload{display:flex;align-items:center;gap:9px;background:#27364e;border:1px solid #43536d;color:#e9eafa;border-radius:9px;padding:11px 13px;font-size:13px}.brand-upload svg{width:17px;height:17px}.brand-image-preview{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border:1px solid #34445d;border-radius:10px;background:#0c1625}.brand-image-preview img{max-width:120px;max-height:90px;object-fit:contain;background:#fff;border-radius:6px;padding:5px}.brand-image-preview button{border:0;background:none;color:#ffb9c5;font-size:12px}.brand-help{display:block;color:#94a2b7;margin-top:8px;line-height:1.5}
+
+
+/* DOCU’IA account access */
+.auth-loading{min-height:100vh;display:grid;place-items:center;background:#0b1220;color:#dce4f2;font:500 14px 'DM Sans',sans-serif}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#26304e,#0b1220 65%)}
+.auth-card{width:min(480px,100%);padding:36px;background:#111d2d;border:1px solid #34435b;border-radius:22px;box-shadow:0 24px 80px #0007;color:#edf1fa}
+.auth-brand{display:flex;align-items:center;gap:12px;font:800 24px Manrope;margin-bottom:32px}
+.auth-brand>span{width:44px;height:44px;border-radius:13px;background:#bda5ff;color:#19152a;display:grid;place-items:center}
+.auth-brand>div>span{color:#bda5ff}.auth-brand small{display:block;font:700 9px 'DM Sans';letter-spacing:1.7px;color:#8391a7;margin-top:3px}
+.auth-kicker{font-size:10px;letter-spacing:1.7px;color:#bda5ff;font-weight:700}
+.auth-card h1{font:800 28px Manrope;margin:10px 0}
+.auth-subtitle{color:#aab6c9;font-size:13px;line-height:1.65;margin-bottom:24px}
+.auth-card form>label,.auth-name-row label{display:block;color:#c4cde0;font-size:12px;font-weight:700;margin:15px 0}
+.auth-name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth-name-row input,.auth-input{width:100%;margin-top:7px}
+.auth-name-row input,.auth-input{height:46px;border:1px solid #34445d;border-radius:10px;background:#0c1625;color:#f1f3fb;padding:0 12px}
+.auth-input{display:flex;align-items:center;gap:9px}.auth-input svg{width:17px;color:#a995ed;flex-shrink:0}
+.auth-input input{border:0;outline:0;background:transparent;color:#fff;width:100%;min-width:0;font:inherit}
+.auth-submit{width:100%;border:0;border-radius:11px;background:#a98aef;color:#101426;padding:14px;font-weight:800;margin-top:12px}
+.auth-submit:disabled{opacity:.6}
+.auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.auth-links button{border:0;background:none;color:#c6b3fa;font-size:12px;padding:5px 0}
+.auth-error,.auth-message{font-size:12px;line-height:1.5;padding:11px;border-radius:9px;overflow-wrap:anywhere}
+.auth-error{background:#3a1d2a;color:#ffdce3;border:1px solid #9b4b5a}.auth-message{background:#18382f;color:#c5f2dc;border:1px solid #39775e}
+.auth-privacy{display:block;border-top:1px solid #34435b;margin-top:24px;padding-top:16px;color:#8291a7;font-size:10px;line-height:1.5}
+@media(max-width:520px){.auth-card{padding:26px 20px}.auth-name-row{grid-template-columns:1fr}}
+
+.authenticated-shell{min-height:100vh}
+.account-bar{height:42px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 24px;background:#0b1422;border-bottom:1px solid #253147;color:#aebbd0;font-size:12px}
+.account-bar span{display:flex;align-items:center;gap:7px}.account-bar span svg{width:15px;color:#bda5ff}
+.account-bar button{border:1px solid #43536d;background:#1b2940;color:#e9edf5;border-radius:8px;padding:6px 11px;font-size:11px}
