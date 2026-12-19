@@ -97,3 +97,8 @@ select.work-input{color-scheme:dark}
 .auth-error{background:#3a1d2a;color:#ffdce3;border:1px solid #9b4b5a}.auth-message{background:#18382f;color:#c5f2dc;border:1px solid #39775e}
 .auth-privacy{display:block;border-top:1px solid #34435b;margin-top:24px;padding-top:16px;color:#8291a7;font-size:10px;line-height:1.5}
 @media(max-width:520px){.auth-card{padding:26px 20px}.auth-name-row{grid-template-columns:1fr}}
+
+.authenticated-shell{min-height:100vh}
+.account-bar{height:42px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 24px;background:#0b1422;border-bottom:1px solid #253147;color:#aebbd0;font-size:12px}
+.account-bar span{display:flex;align-items:center;gap:7px}.account-bar span svg{width:15px;color:#bda5ff}
+.account-bar button{border:1px solid #43536d;background:#1b2940;color:#e9edf5;border-radius:8px;padding:6px 11px;font-size:11px}
