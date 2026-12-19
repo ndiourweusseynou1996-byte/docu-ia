@@ -78,7 +78,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <label>Prénom<input required autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Votre prénom"/></label>
           <label>Nom<input required autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} placeholder="Votre nom"/></label>
         </div>}
-        <label>Adresse e-mail<span className="auth-input"><Mail/><input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="vous@exemple.com"/></span></label>
+        {mode!=='update'&&<label>Adresse e-mail<span className="auth-input"><Mail/><input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="vous@exemple.com"/></span></label>}
         {mode!=='reset'&&<label>{mode==='update'?'Nouveau mot de passe':'Mot de passe'}<span className="auth-input"><LockKeyhole/><input required minLength={8} type="password" autoComplete={mode==='signup'||mode==='update'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="8 caractères minimum"/></span></label>}
         {error&&<p className="auth-error">{error}</p>}{message&&<p className="auth-message">{message}</p>}
         <button className="auth-submit" disabled={busy}>{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':mode==='reset'?'Envoyer le lien':mode==='update'?'Modifier le mot de passe':'Se connecter'}</button>
