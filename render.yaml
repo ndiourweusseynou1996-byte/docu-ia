@@ -8,11 +8,11 @@ services:
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
-      - key: OPENAI_API_KEY
+      - key: GROQ_API_KEY
         sync: false
-      - key: OPENAI_TEXT_MODEL
-        value: gpt-6-luna
-      - key: OPENAI_AUDIO_MODEL
-        value: gpt-transcribe
+      - key: GROQ_TEXT_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_AUDIO_MODEL
+        value: whisper-large-v3-turbo
       - key: FRONTEND_ORIGINS
         value: https://docu-ia.onrender.com
