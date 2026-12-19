@@ -54,7 +54,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (!sessionReady) return <div className="auth-loading">DOCU’IA · Vérification de votre session…</div>;
-  if (session) return <>{children}</>;
+  if (session) return <div className="authenticated-shell">
+    <div className="account-bar"><span><UserRound/> {session.user.user_metadata?.first_name || session.user.email} {session.user.user_metadata?.last_name || ''}</span><button onClick={async()=>{await supabase.auth.signOut();}}>Déconnexion</button></div>
+    {children}
+  </div>;
 
   return <main className="auth-screen">
     <section className="auth-card">
