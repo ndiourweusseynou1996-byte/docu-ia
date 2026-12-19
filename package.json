@@ -15,7 +15,8 @@
     "react": "latest",
     "react-dom": "latest",
     "lucide-react": "latest",
-    "react-markdown": "latest"
+    "react-markdown": "latest",
+    "@supabase/supabase-js": "^2.89.0"
   },
   "devDependencies": {
     "@types/react": "latest",
