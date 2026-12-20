@@ -69,24 +69,81 @@ async def health_check():
 async def generate_document(payload: GenerateRequest, current_user=Depends(require_user)):
     if not GROQ_API_KEY:
         raise HTTPException(status_code=503, detail="Le service IA n’est pas encore configuré. La variable GROQ_API_KEY doit être ajoutée aux variables secrètes du serveur.")
+    document_type_key = payload.document_type.strip().casefold()
+    structure_guidance = {
+        "lettre administrative": (
+            "Structure conseillée : objet précis ; formule d’appel adaptée ; contexte et motif ; "
+            "demande ou information formulée clairement ; modalités ou échéance uniquement si fournies ; "
+            "formule de courtoisie ; emplacement de signature si nécessaire. "
+            "N’invente ni destinataire, ni fonction, ni référence, ni base légale."
+        ),
+        "rapport": (
+            "Structure conseillée selon les éléments disponibles : titre ; contexte et objectifs ; "
+            "méthodologie ou période ; activités réalisées ; résultats observés ; difficultés ; "
+            "enseignements ; recommandations ; conclusion. "
+            "N’ajoute une rubrique que si elle apporte réellement quelque chose au sujet."
+        ),
+        "compte rendu": (
+            "Structure conseillée : titre de la réunion ou activité ; date, lieu et participants uniquement "
+            "s’ils sont fournis ; ordre du jour ou objet ; points examinés ; échanges et constats ; "
+            "décisions explicitement confirmées ; actions à suivre avec responsables et délais seulement "
+            "s’ils sont connus. Sépare les décisions des simples propositions."
+        ),
+        "discours": (
+            "Structure conseillée : accroche adaptée au public ; salutations protocolaires uniquement "
+            "pour les personnes citées ; introduction ; idées principales organisées en progression ; "
+            "illustrations tirées des informations fournies ; conclusion mémorable. "
+            "Évite les formules grandiloquentes et les répétitions."
+        ),
+        "communiqué": (
+            "Structure conseillée : titre informatif ; information essentielle dès le début ; "
+            "faits vérifiés et contexte ; précisions utiles ; déclaration uniquement si elle est fournie ; "
+            "coordonnées ou contact uniquement s’ils sont fournis."
+        ),
+        "projet": (
+            "Structure conseillée selon les données disponibles : contexte et justification ; problème "
+            "à résoudre ; objectifs ; bénéficiaires ; résultats attendus ; activités ; calendrier ; "
+            "partenaires et gouvernance ; suivi-évaluation ; budget uniquement si des montants sont fournis ; "
+            "risques et mesures d’atténuation. Distingue les acquis, les prévisions et les hypothèses."
+        ),
+        "synthèse": (
+            "Présente d’abord l’idée centrale, puis les informations essentielles regroupées par thèmes, "
+            "les constats majeurs et, si le contenu le permet, les conclusions. Reste fidèle à la source "
+            "et ne transforme pas une possibilité en certitude."
+        ),
+        "cv": (
+            "Organise les informations fournies en rubriques lisibles : profil ; expériences ; formation ; "
+            "compétences ; langues ; certifications ou autres éléments pertinents. "
+            "N’invente aucun diplôme, employeur, date, niveau ou compétence."
+        ),
+    }.get(
+        document_type_key,
+        "Choisis une structure sobre et adaptée au type de document, sans ajouter de rubriques artificielles."
+    )
     prompt = (
-        "Tu es le rédacteur professionnel de DOCU’IA. Produis un document en français, "
-        "soigné, naturel, cohérent et prêt à être relu puis utilisé. "
-        "Respecte strictement les informations fournies : n’invente aucun nom, fait, chiffre, "
-        "date, décision, citation, référence juridique ou engagement. "
+        "Tu es le rédacteur professionnel de DOCU’IA, spécialisé dans les documents administratifs, "
+        "institutionnels, associatifs et professionnels. Rédige en français un document précis, "
+        "fluide, naturel, cohérent et directement exploitable après relecture. "
+        "Respecte strictement les informations fournies : n’invente aucun nom, fait, chiffre, date, "
+        "lieu, fonction, résultat, citation, référence juridique, décision, budget ou engagement. "
+        "Ne présente jamais une hypothèse, une recommandation ou un objectif comme un fait accompli. "
+        "En cas de contradiction dans les informations, ne tranche pas : signale le point à vérifier "
+        "dans « Informations à compléter ». "
+        "Adapte le niveau de langue au ton demandé et au destinataire. Évite les expressions creuses, "
+        "les répétitions, les introductions interminables et les formulations artificiellement emphatiques. "
         "N’utilise jamais de tableau Markdown ni de lignes contenant des barres verticales. "
-        "Privilégie des titres clairs, des paragraphes et des listes à puces. "
-        "Ne produis pas un modèle générique rempli de rubriques fictives. "
-        "Si des informations essentielles manquent, rédige uniquement les parties possibles "
-        "et termine par une courte rubrique « Informations à compléter » qui liste précisément "
-        "les éléments manquants. Ne multiplie pas les champs entre crochets dans le corps du document. "
-        "Pour une lettre administrative, respecte les usages épistolaires et n’affirme une interdiction, "
-        "une sanction ou un pouvoir légal que si son fondement est fourni. "
-        "Pour un compte rendu, distingue clairement les faits rapportés, les décisions confirmées "
-        "et les actions proposées. Réponds directement par le document, sans commentaire préalable.\n\n"
-        f"Type de document : {payload.document_type}\n"
-        f"Sujet : {payload.subject}\n"
-        f"Ton souhaité : {payload.tone}\n"
+        "Privilégie des titres hiérarchisés, des paragraphes équilibrés et des listes à puces lorsque cela "
+        "améliore la lecture. Ne produis pas un formulaire générique ni des rubriques vides. "
+        "La structure spécifique à respecter est la suivante : " + structure_guidance + " "
+        "Si des informations essentielles manquent, rédige les parties possibles et termine par une courte "
+        "rubrique « Informations à compléter » avec les éléments précis à confirmer. "
+        "Ne multiplie pas les champs entre crochets dans le corps du document. "
+        "Pour les sujets juridiques, administratifs ou financiers, n’affirme une règle, une sanction, "
+        "un pouvoir ou un montant que si son fondement ou sa source est fourni. "
+        "Réponds directement par le document, sans commentaire préalable ni explication de ta méthode.\\n\\n"
+        f"Type de document : {payload.document_type}\\n"
+        f"Sujet : {payload.subject}\\n"
+        f"Ton souhaité : {payload.tone}\\n"
         f"Informations et consignes fournies : {payload.instructions or 'Aucune information complémentaire.'}"
     )
     try:
