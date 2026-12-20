@@ -2,11 +2,39 @@ import os
 from typing import Optional
 
 import httpx
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+bearer_scheme = HTTPBearer(auto_error=False)
+
+async def require_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+    """Validate the Supabase access token before allowing billable API operations."""
+    if not credentials or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="Connexion requise. Veuillez vous reconnecter.")
+    if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
+        raise HTTPException(status_code=503, detail="La vérification des comptes n’est pas configurée sur le serveur.")
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(
+                f"{SUPABASE_URL}/auth/v1/user",
+                headers={
+                    "apikey": SUPABASE_PUBLISHABLE_KEY,
+                    "Authorization": f"Bearer {credentials.credentials}",
+                },
+            )
+        if response.status_code != 200:
+            raise HTTPException(status_code=401, detail="Session invalide ou expirée. Veuillez vous reconnecter.")
+        user = response.json()
+        if not user.get("id"):
+            raise HTTPException(status_code=401, detail="Session invalide. Veuillez vous reconnecter.")
+        return user
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="Impossible de vérifier votre session. Réessayez dans un instant.")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 _configured_text_model = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-20b")
 # Llama 3.3 70B was retired on Groq for standard developer accounts.
@@ -38,7 +66,7 @@ async def health_check():
     return {"status": "ok", "service": "docu-ia-api", "version": "0.2.0"}
 
 @app.post("/api/generate")
-async def generate_document(payload: GenerateRequest):
+async def generate_document(payload: GenerateRequest, current_user=Depends(require_user)):
     if not GROQ_API_KEY:
         raise HTTPException(status_code=503, detail="Le service IA n’est pas encore configuré. La variable GROQ_API_KEY doit être ajoutée aux variables secrètes du serveur.")
     prompt = (
@@ -96,7 +124,7 @@ async def generate_document(payload: GenerateRequest):
         raise HTTPException(status_code=502, detail="Impossible de joindre le service IA.")
 
 @app.post("/api/transcribe")
-async def transcribe_audio(file: UploadFile = File(...)):
+async def transcribe_audio(file: UploadFile = File(...), current_user=Depends(require_user)):
     if not GROQ_API_KEY:
         raise HTTPException(status_code=503, detail="La transcription n’est pas encore configurée. La variable GROQ_API_KEY doit être ajoutée aux variables secrètes du serveur.")
     allowed = {".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".wav", ".webm", ".ogg", ".flac"}
@@ -197,7 +225,7 @@ def _page_number(paragraph):
     run._r.addnext(field)
 
 @app.post("/api/export/docx")
-async def export_docx(payload: ExportRequest):
+async def export_docx(payload: ExportRequest, current_user=Depends(require_user)):
     try:
         from docx import Document
         from docx.shared import Pt, Inches, RGBColor
@@ -284,7 +312,7 @@ async def export_docx(payload: ExportRequest):
         raise HTTPException(status_code=503, detail="L’export Word n’est pas encore installé sur le serveur.")
 
 @app.post("/api/export/pdf")
-async def export_pdf(payload: ExportRequest):
+async def export_pdf(payload: ExportRequest, current_user=Depends(require_user)):
     try:
         from reportlab.lib import colors
         from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
