@@ -10,6 +10,10 @@ services:
     envVars:
       - key: GROQ_API_KEY
         sync: false
+      - key: SUPABASE_URL
+        value: https://idmvvxwxfmxmkyfehbov.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
       - key: GROQ_TEXT_MODEL
         value: openai/gpt-oss-20b
       - key: GROQ_AUDIO_MODEL
