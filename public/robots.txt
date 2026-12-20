@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://docu-ia.onrender.com/sitemap.xml
