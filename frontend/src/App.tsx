@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AuthGate from './AuthGate';
+import LandingPage from './LandingPage';
 import { supabase } from './lib/supabase';
 import ReactMarkdown from 'react-markdown';
 import { FileText, FileUp, Sparkles, Mic, FolderOpen, Search, Settings2, ArrowRight, ShieldCheck, Trash2, ExternalLink, Eye, X, Copy, Download, WandSparkles } from 'lucide-react';
@@ -143,5 +144,8 @@ function Workspace(){
 }
 
 export default function App(){
-  return <AuthGate><Workspace /></AuthGate>;
+  if (window.location.pathname === '/connexion' || window.location.pathname.startsWith('/connexion/')) {
+    return <AuthGate><Workspace /></AuthGate>;
+  }
+  return <LandingPage />;
 }
