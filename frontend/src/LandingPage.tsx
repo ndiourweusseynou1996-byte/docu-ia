@@ -17,7 +17,7 @@ export default function LandingPage() {
       <nav className="public-nav" aria-label="Navigation principale">
         <a href="#fonctionnalites">Fonctionnalités</a>
         <a href="#comment-ca-marche">Comment ça marche</a>
-        <a className="public-login" href="/connexion">Se connecter <ArrowRight /></a>
+        <a className="public-login" href="/#connexion">Se connecter <ArrowRight /></a>
       </nav>
     </header>
 
@@ -27,7 +27,7 @@ export default function LandingPage() {
         <h1>Vos documents, <span>plus simples</span> à créer.</h1>
         <p className="public-lead">DOCU’IA vous accompagne pour rédiger, améliorer et organiser vos documents, transcrire vos audios et exporter vos fichiers en Word ou PDF.</p>
         <div className="public-actions">
-          <a className="public-primary" href="/connexion">Accéder à DOCU’IA <ArrowRight /></a>
+          <a className="public-primary" href="/#connexion">Accéder à DOCU’IA <ArrowRight /></a>
           <a className="public-secondary" href="#fonctionnalites">Découvrir les outils</a>
         </div>
         <p className="public-note"><LockKeyhole /> Votre espace personnel est protégé par connexion.</p>
@@ -69,9 +69,9 @@ export default function LandingPage() {
 
     <section className="public-cta">
       <div><p className="public-eyebrow">PRÊT À COMMENCER ?</p><h2>Entrez dans votre espace DOCU’IA.</h2><p>Retrouvez vos outils et votre bibliothèque documentaire personnelle.</p></div>
-      <a className="public-primary" href="/connexion">Commencer <ArrowRight /></a>
+      <a className="public-primary" href="/#connexion">Commencer <ArrowRight /></a>
     </section>
 
-    <footer className="public-footer"><a className="public-brand" href="/"><span className="public-logo"><Sparkles /></span><span>DOCU<span className="public-accent">’IA</span><small>STUDIO DOCUMENTAIRE</small></span></a><span>© {new Date().getFullYear()} DOCU’IA · Assistant documentaire intelligent</span><a href="/connexion">Accéder à mon compte</a></footer>
+    <footer className="public-footer"><a className="public-brand" href="/"><span className="public-logo"><Sparkles /></span><span>DOCU<span className="public-accent">’IA</span><small>STUDIO DOCUMENTAIRE</small></span></a><span>© {new Date().getFullYear()} DOCU’IA · Assistant documentaire intelligent</span><a href="/#connexion">Accéder à mon compte</a></footer>
   </main>;
 }
