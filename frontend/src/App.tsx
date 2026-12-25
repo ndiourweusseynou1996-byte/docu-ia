@@ -144,7 +144,7 @@ function Workspace(){
 }
 
 export default function App(){
-  if (window.location.pathname === '/connexion' || window.location.pathname.startsWith('/connexion/')) {
+  if (window.location.pathname === '/connexion' || window.location.pathname.startsWith('/connexion/') || window.location.hash === '#connexion') {
     return <AuthGate><Workspace /></AuthGate>;
   }
   return <LandingPage />;
