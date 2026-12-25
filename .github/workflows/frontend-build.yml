@@ -2,7 +2,7 @@ name: DOCU-IA frontend build
 
 on:
   push:
-    branches: [feature/supabase-auth]
+    branches: [main, feature/supabase-auth]
   pull_request:
     branches: [main]
 
